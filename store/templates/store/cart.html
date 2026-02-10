@@ -1,0 +1,107 @@
+{% extends 'store/base.html' %}
+
+{% block title %}Shopping Cart - E-Commerce AI{% endblock %}
+
+{% block content %}
+<h1>Shopping Cart</h1>
+
+{% if cart_items %}
+<div style="margin: 2rem 0;">
+    {% for item in cart_items %}
+    <div style="display: grid; grid-template-columns: 100px 1fr auto auto; gap: 1rem; align-items: center; background: white; padding: 1rem; border-radius: 8px; margin-bottom: 1rem; box-shadow: 0 2px 4px rgba(0,0,0,0.1);">
+        {% if item.product.image %}
+            <img src="{{ item.product.image.url }}" alt="{{ item.product.name }}" style="width: 100px; height: 100px; object-fit: cover; border-radius: 4px;">
+        {% else %}
+            <div style="width: 100px; height: 100px; background: #ecf0f1; border-radius: 4px;"></div>
+        {% endif %}
+        
+        <div>
+            <h3><a href="{% url 'store:product_detail' item.product.slug %}" style="color: #2c3e50; text-decoration: none;">{{ item.product.name }}</a></h3>
+            <p style="color: #7f8c8d;">Price: ${{ item.product.price }}</p>
+            <div style="margin-top: 0.5rem;">
+                <label>Quantity: </label>
+                <input type="number" value="{{ item.quantity }}" min="1" max="{{ item.product.stock }}" 
+                       onchange="updateQuantity({{ item.id }}, this.value)"
+                       style="width: 60px; padding: 0.3rem; border: 1px solid #ddd; border-radius: 4px;">
+            </div>
+        </div>
+        
+        <div style="text-align: right;">
+            <p style="font-size: 1.2rem; font-weight: bold; color: #27ae60;">${{ item.subtotal }}</p>
+        </div>
+        
+        <div>
+            <button onclick="removeFromCart({{ item.id }})" class="btn btn-danger">Remove</button>
+        </div>
+    </div>
+    {% endfor %}
+    
+    <div style="background: #f8f9fa; padding: 1.5rem; border-radius: 8px; margin-top: 2rem;">
+        <div style="display: flex; justify-content: space-between; align-items: center;">
+            <h2>Total:</h2>
+            <h2 style="color: #27ae60;" id="cart-total">${{ cart.total_price }}</h2>
+        </div>
+        <a href="{% url 'store:checkout' %}" class="btn btn-success" style="width: 100%; text-align: center; display: block; margin-top: 1rem; padding: 1rem; font-size: 1.1rem;">
+            Proceed to Checkout
+        </a>
+    </div>
+</div>
+{% else %}
+<div style="text-align: center; padding: 3rem;">
+    <p style="font-size: 1.2rem; color: #7f8c8d;">Your cart is empty</p>
+    <a href="{% url 'store:product_list' %}" class="btn btn-primary" style="margin-top: 1rem;">Continue Shopping</a>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function updateQuantity(itemId, quantity) {
+    const formData = new FormData();
+    formData.append('quantity', quantity);
+    
+    fetch(`/cart/update/${itemId}/`, {
+        method: 'POST',
+        headers: {
+            'X-CSRFToken': csrftoken
+        },
+        body: formData
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            location.reload();
+        } else {
+            alert('Error: ' + data.error);
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        alert('Failed to update quantity');
+    });
+}
+
+function removeFromCart(itemId) {
+    if (!confirm('Remove this item from cart?')) return;
+    
+    fetch(`/cart/remove/${itemId}/`, {
+        method: 'POST',
+        headers: {
+            'X-CSRFToken': csrftoken
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            location.reload();
+        } else {
+            alert('Error: ' + data.error);
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        alert('Failed to remove item');
+    });
+}
+</script>
+{% endblock %}

@@ -1,0 +1,115 @@
+{% extends 'store/base.html' %}
+
+{% block title %}Home - E-Commerce AI{% endblock %}
+
+{% block content %}
+<div class="hero">
+    <h1>Welcome to E-Commerce AI</h1>
+    <p>Discover products tailored just for you with our ML-powered recommendations</p>
+</div>
+
+{% if user.is_authenticated and recommended_products %}
+<div class="recommendations">
+    <h2>🎯 Recommended For You</h2>
+    <div class="product-grid" id="recommendations-grid">
+        {% for product in recommended_products %}
+        <div class="product-card" data-product-id="{{ product.id }}">
+            {% if product.image %}
+                <img src="{{ product.image.url }}" alt="{{ product.name }}" class="product-image">
+            {% else %}
+                <div class="product-image">📦</div>
+            {% endif %}
+            <div class="product-info">
+                <h3 class="product-name">{{ product.name }}</h3>
+                <div class="product-rating">⭐ {{ product.average_rating|floatformat:1 }}</div>
+                <p class="product-price">${{ product.price }}</p>
+                <div style="display: flex; gap: 0.5rem; margin-top: 1rem;">
+                    <button class="btn btn-like" onclick="likeProduct('{{ product.id }}')">👍 Like</button>
+                    <button class="btn btn-dislike" onclick="dislikeProduct('{{ product.id }}')">👎 Pass</button>
+                </div>
+                <a href="{% url 'store:product_detail' product.slug %}" class="btn btn-primary" style="width: 100%; margin-top: 0.5rem; text-align: center;">View Details</a>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endif %}
+
+<section>
+    <h2>Featured Products</h2>
+    <div class="product-grid">
+        {% for product in featured_products %}
+        <div class="product-card">
+            {% if product.image %}
+                <img src="{{ product.image.url }}" alt="{{ product.name }}" class="product-image">
+            {% else %}
+                <div class="product-image">📦</div>
+            {% endif %}
+            <div class="product-info">
+                <h3 class="product-name">{{ product.name }}</h3>
+                <div class="product-rating">⭐ {{ product.average_rating|floatformat:1 }}</div>
+                <p class="product-price">${{ product.price }}</p>
+                <a href="{% url 'store:product_detail' product.slug %}" class="btn btn-primary" style="width: 100%; text-align: center;">View Details</a>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function likeProduct(productId) {
+    fetch(`/api/like/${productId}/`, {
+        method: 'POST',
+        headers: {
+            'X-CSRFToken': csrftoken,
+            'Content-Type': 'application/json'
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            alert(data.message);
+            updateRecommendations(data.recommended_ids);
+        }
+    })
+    .catch(error => console.error('Error:', error));
+}
+
+function dislikeProduct(productId) {
+    fetch(`/api/dislike/${productId}/`, {
+        method: 'POST',
+        headers: {
+            'X-CSRFToken': csrftoken,
+            'Content-Type': 'application/json'
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            // Remove product card with animation
+            const card = document.querySelector(`[data-product-id="${productId}"]`);
+            if (card) {
+                card.style.opacity = '0';
+                card.style.transform = 'scale(0.8)';
+                setTimeout(() => card.remove(), 300);
+            }
+            
+            // Fetch new recommendations
+            setTimeout(() => {
+                location.reload();
+            }, 500);
+        }
+    })
+    .catch(error => console.error('Error:', error));
+}
+
+function updateRecommendations(productIds) {
+    // Reload page to show updated recommendations
+    setTimeout(() => {
+        location.reload();
+    }, 1000);
+}
+</script>
+{% endblock %}

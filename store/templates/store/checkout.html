@@ -1,0 +1,55 @@
+{% extends 'store/base.html' %}
+
+{% block title %}Checkout - E-Commerce AI{% endblock %}
+
+{% block content %}
+<h1>Checkout</h1>
+
+<div style="display: grid; grid-template-columns: 2fr 1fr; gap: 2rem; margin: 2rem 0;">
+    <div>
+        <h2>Order Summary</h2>
+        {% for item in cart_items %}
+        <div style="display: flex; justify-content: space-between; padding: 1rem; background: #f8f9fa; border-radius: 4px; margin-bottom: 0.5rem;">
+            <div>
+                <strong>{{ item.product.name }}</strong>
+                <p style="color: #7f8c8d; font-size: 0.9rem;">Quantity: {{ item.quantity }}</p>
+            </div>
+            <div style="text-align: right;">
+                <p style="font-weight: bold;">${{ item.subtotal }}</p>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    
+    <div>
+        <div style="background: white; padding: 1.5rem; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.1);">
+            <h2>Order Total</h2>
+            <div style="border-top: 2px solid #ecf0f1; margin: 1rem 0; padding-top: 1rem;">
+                <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+                    <span>Subtotal:</span>
+                    <span>${{ cart.total_price }}</span>
+                </div>
+                <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+                    <span>Shipping:</span>
+                    <span>Free</span>
+                </div>
+                <div style="display: flex; justify-content: space-between; font-size: 1.3rem; font-weight: bold; margin-top: 1rem; padding-top: 1rem; border-top: 2px solid #ecf0f1;">
+                    <span>Total:</span>
+                    <span style="color: #27ae60;">${{ cart.total_price }}</span>
+                </div>
+            </div>
+            
+            <form method="post">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-success" style="width: 100%; padding: 1rem; font-size: 1.1rem; margin-top: 1rem;">
+                    Place Order
+                </button>
+            </form>
+            
+            <p style="text-align: center; color: #7f8c8d; font-size: 0.9rem; margin-top: 1rem;">
+                This is a demo checkout. No payment will be processed.
+            </p>
+        </div>
+    </div>
+</div>
+{% endblock %}
